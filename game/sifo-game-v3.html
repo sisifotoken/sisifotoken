@@ -118,7 +118,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
         fall:function(b){return "The rock falls. −"+b+" obols."},
         outm:function(m,p){return "Cashed out at x"+m.toFixed(2)+": +"+p+" obols."},
         next:function(m,f){return "next x"+m.toFixed(2)+" · "+f+"% to fall"}},
-      rank:{title:"Weekly ranking · net gain",cols:["#","Player","Net","Games"],empty:"No games yet this week.",save:"Save",bad:"3–16 letters, numbers, _ or -",ok:"Saved",close:"Close"}},
+      rank:{guest:"Only wallet accounts appear in the ranking. Connect your wallet to join.",title:"Weekly ranking · net gain",cols:["#","Player","Net","Games"],empty:"No games yet this week.",save:"Save",bad:"3–16 letters, numbers, _ or -",ok:"Saved",close:"Close"}},
     es:{def:"Mantén pulsado para empujar la roca.",wallet:"Conectar wallet",stmt:"Entrar en el juego SIFO",noWallet:"No se encuentra ninguna wallet de Solana. Instala Phantom o abre esta página dentro del navegador de la app de Phantom.",web3off:"El acceso con wallet aún no está activado en el servidor.",walletErr:"No se pudo conectar la wallet.",leave:"¿Desconectar esta wallet y volver a una cuenta de invitado nueva?",err:"Sin conexión con el servidor. Reintentando…",
       msgs:["Otra vez.","Los dioses lo quisieron así.","Casi.","Hay que imaginar a Sísifo feliz.","La roca no se cansa. Tú tampoco.","Vuelta a empezar."],
       away:function(n,c){return "Mientras no estabas, Sísifo subió "+n+" veces: +"+c+" óbolos."},
@@ -132,7 +132,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
         fall:function(b){return "La roca cae. −"+b+" óbolos."},
         outm:function(m,p){return "Te retiras con x"+m.toFixed(2)+": +"+p+" óbolos."},
         next:function(m,f){return "siguiente x"+m.toFixed(2)+" · "+f+"% de caer"}},
-      rank:{title:"Ranking semanal · ganancia neta",cols:["#","Jugador","Neto","Partidas"],empty:"Aún no hay partidas esta semana.",save:"Guardar",bad:"3–16 letras, números, _ o -",ok:"Guardado",close:"Cerrar"}}
+      rank:{guest:"Solo las cuentas con wallet aparecen en el ranking. Conecta tu wallet para participar.",title:"Ranking semanal · ganancia neta",cols:["#","Jugador","Neto","Partidas"],empty:"Aún no hay partidas esta semana.",save:"Guardar",bad:"3–16 letras, números, _ o -",ok:"Guardado",close:"Cerrar"}}
   };
   var $=function(i){return document.getElementById(i)};
   var lang="es";
@@ -238,7 +238,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
     $("rkTable").innerHTML=h;
   }
   function openRank(){
-    $("rankModal").classList.add("open");$("nameIn").value=S.name||"";$("nameMsg").textContent="";
+    $("rankModal").classList.add("open");$("nameIn").value=S.name||"";$("nameMsg").textContent=isWallet(user)?"":L[lang].rank.guest;
     if(online)rpc("leaderboard",{p_limit:20}).then(renderRank).catch(onErr);else renderRank([]);
   }
   $("lbRank").onclick=openRank;
