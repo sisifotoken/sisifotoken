@@ -105,7 +105,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
   var RN=12,PF=[.9,.88,.86,.84,.82,.80,.78,.76,.74,.72,.70,.68],BETS=[10,50,100,500];
   var M=[1.02,1.16,1.35,1.61,1.96,2.45,3.14,4.13,5.59,7.76,11.09,16.3];
   var L={
-    en:{def:"Hold to push the rock.",wallet:"Connect wallet",stmt:"Sign in to $SIFO · Push the rock",noWallet:"No Solana wallet found. Install Phantom, or open this page inside the Phantom app browser.",web3off:"Wallet login is not enabled on the server yet.",walletErr:"Could not connect the wallet.",leave:"Disconnect this wallet and go back to a new guest account?",err:"No connection to the server. Retrying…",
+    en:{def:"Hold to push the rock.",wallet:"Connect wallet",stmt:"Sign in to the SIFO game",noWallet:"No Solana wallet found. Install Phantom, or open this page inside the Phantom app browser.",web3off:"Wallet login is not enabled on the server yet.",walletErr:"Could not connect the wallet.",leave:"Disconnect this wallet and go back to a new guest account?",err:"No connection to the server. Retrying…",
       msgs:["Again.","The gods wanted it this way.","Almost.","One must imagine Sisyphus happy.","The rock never tires. Neither do you.","Back to the start."],
       away:function(n,c){return "While you were away, Sisyphus climbed "+n+" times: +"+c+" obols."},
       top:function(r){return "Summit! +"+r+" obols. And the rock falls again…"},
@@ -119,7 +119,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
         outm:function(m,p){return "Cashed out at x"+m.toFixed(2)+": +"+p+" obols."},
         next:function(m,f){return "next x"+m.toFixed(2)+" · "+f+"% to fall"}},
       rank:{title:"Weekly ranking · net gain",cols:["#","Player","Net","Games"],empty:"No games yet this week.",save:"Save",bad:"3–16 letters, numbers, _ or -",ok:"Saved",close:"Close"}},
-    es:{def:"Mantén pulsado para empujar la roca.",wallet:"Conectar wallet",stmt:"Entrar en $SIFO · Empuja la roca",noWallet:"No se encuentra ninguna wallet de Solana. Instala Phantom o abre esta página dentro del navegador de la app de Phantom.",web3off:"El acceso con wallet aún no está activado en el servidor.",walletErr:"No se pudo conectar la wallet.",leave:"¿Desconectar esta wallet y volver a una cuenta de invitado nueva?",err:"Sin conexión con el servidor. Reintentando…",
+    es:{def:"Mantén pulsado para empujar la roca.",wallet:"Conectar wallet",stmt:"Entrar en el juego SIFO",noWallet:"No se encuentra ninguna wallet de Solana. Instala Phantom o abre esta página dentro del navegador de la app de Phantom.",web3off:"El acceso con wallet aún no está activado en el servidor.",walletErr:"No se pudo conectar la wallet.",leave:"¿Desconectar esta wallet y volver a una cuenta de invitado nueva?",err:"Sin conexión con el servidor. Reintentando…",
       msgs:["Otra vez.","Los dioses lo quisieron así.","Casi.","Hay que imaginar a Sísifo feliz.","La roca no se cansa. Tú tampoco.","Vuelta a empezar."],
       away:function(n,c){return "Mientras no estabas, Sísifo subió "+n+" veces: +"+c+" óbolos."},
       top:function(r){return "¡Cima! +"+r+" óbolos. Y la roca vuelve a caer…"},
@@ -341,7 +341,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
     }
     var w=findWallet();if(!w){show(function(t){return t.noWallet},8000);return}
     if(typeof sb.auth.signInWithWeb3!=="function"){show(function(t){return t.walletErr+" (library)"},8000);return}
-    sb.auth.signInWithWeb3({chain:"solana",statement:L[lang].stmt,wallet:w}).then(function(r){
+    sb.auth.signInWithWeb3({chain:"solana",statement:L[lang].stmt.replace(/[^\x20-\x7E]/g,""),wallet:w}).then(function(r){
       if(r.error)throw r.error;
       return refreshUser();
     }).then(function(){resetLocal();return doSync()}).catch(function(e){
