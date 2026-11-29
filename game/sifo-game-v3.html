@@ -95,7 +95,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
  <div class="mname"><input id="nameIn" maxlength="16" autocomplete="off" spellcheck="false"><button class="lb" id="nameSave"></button></div>
  <div class="rk-msg" id="nameMsg"></div>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 (function(){
   var SB_URL="https://fhbhonuwzhecuwuggbda.supabase.co",SB_KEY="sb_publishable__Q2H4AvSrG_IzHFDSx_Obg_7adE10d8";
@@ -331,6 +331,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
   }
   function refreshUser(){return sb.auth.getUser().then(function(r){user=(r.data&&r.data.user)||null;updWallet()})}
   function resetLocal(){pi=0;pr=0;rollI=false;rollR=false;R.on=false;R.step=0;R.bad=0;firstSync=true;busy=false}
+  function findWallet(){var p=window.phantom&&window.phantom.solana;if(p&&p.isPhantom)return p;return window.solana||window.braveSolana||null}
   $("lbWallet").onclick=function(){
     if(!sb||busy)return;
     if(isWallet(user)){
@@ -338,15 +339,16 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
       sb.auth.signOut().then(function(){return sb.auth.signInAnonymously()}).then(refreshUser).then(function(){resetLocal();return doSync()}).catch(onErr);
       return;
     }
-    if(!window.solana){show(function(t){return t.noWallet},6000);return}
-    sb.auth.signInWithWeb3({chain:"solana",statement:L[lang].stmt}).then(function(r){
+    var w=findWallet();if(!w){show(function(t){return t.noWallet},8000);return}
+    if(typeof sb.auth.signInWithWeb3!=="function"){show(function(t){return t.walletErr+" (library)"},8000);return}
+    sb.auth.signInWithWeb3({chain:"solana",statement:L[lang].stmt,wallet:w}).then(function(r){
       if(r.error)throw r.error;
       return refreshUser();
     }).then(function(){resetLocal();return doSync()}).catch(function(e){
       if(window.console)console.error(e);
       var m=String((e&&e.message)||e).toLowerCase();
-      if(m.indexOf("disabled")>-1||(e&&e.status===422))show(function(t){return t.web3off},6000);
-      else show(function(t){return t.walletErr},5000);
+      if(m.indexOf("disabled")>-1||(e&&e.status===422))show(function(t){return t.web3off},9000);
+      else show(function(t){return t.walletErr+" "+String((e&&e.message)||e).slice(0,120)},9000);
     });
   };
   /* arranque */
