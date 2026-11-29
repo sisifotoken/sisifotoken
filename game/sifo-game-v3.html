@@ -66,7 +66,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
 </head>
 <body>
 <header><a href="https://www.sisifotoken.xyz/" style="display:contents;color:inherit;text-decoration:none"><img src="assets/logo.png" alt="SIFO"><h1>$SIFO</h1></a></header>
-<div class="langbar"><div class="lang"><button class="lb" id="lbRank" title="Ranking">🏆</button><button class="lb" id="lbEn">EN</button><button class="lb" id="lbEs">ES</button></div></div>
+<div class="langbar"><div class="lang"><button class="lb" id="lbWallet"></button><button class="lb" id="lbRank" title="Ranking">🏆</button><button class="lb" id="lbEn">EN</button><button class="lb" id="lbEs">ES</button></div></div>
 <p class="sub" id="msg"></p>
 <main class="layout">
 <div class="left">
@@ -105,7 +105,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
   var RN=12,PF=[.9,.88,.86,.84,.82,.80,.78,.76,.74,.72,.70,.68],BETS=[10,50,100,500];
   var M=[1.02,1.16,1.35,1.61,1.96,2.45,3.14,4.13,5.59,7.76,11.09,16.3];
   var L={
-    en:{def:"Hold to push the rock.",err:"No connection to the server. Retrying…",
+    en:{def:"Hold to push the rock.",wallet:"Connect wallet",stmt:"Sign in to $SIFO · Push the rock",noWallet:"No Solana wallet found. Install Phantom, or open this page inside the Phantom app browser.",web3off:"Wallet login is not enabled on the server yet.",walletErr:"Could not connect the wallet.",leave:"Disconnect this wallet and go back to a new guest account?",err:"No connection to the server. Retrying…",
       msgs:["Again.","The gods wanted it this way.","Almost.","One must imagine Sisyphus happy.","The rock never tires. Neither do you.","Back to the start."],
       away:function(n,c){return "While you were away, Sisyphus climbed "+n+" times: +"+c+" obols."},
       top:function(r){return "Summit! +"+r+" obols. And the rock falls again…"},
@@ -119,7 +119,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
         outm:function(m,p){return "Cashed out at x"+m.toFixed(2)+": +"+p+" obols."},
         next:function(m,f){return "next x"+m.toFixed(2)+" · "+f+"% to fall"}},
       rank:{title:"Weekly ranking · net gain",cols:["#","Player","Net","Games"],empty:"No games yet this week.",save:"Save",bad:"3–16 letters, numbers, _ or -",ok:"Saved",close:"Close"}},
-    es:{def:"Mantén pulsado para empujar la roca.",err:"Sin conexión con el servidor. Reintentando…",
+    es:{def:"Mantén pulsado para empujar la roca.",wallet:"Conectar wallet",stmt:"Entrar en $SIFO · Empuja la roca",noWallet:"No se encuentra ninguna wallet de Solana. Instala Phantom o abre esta página dentro del navegador de la app de Phantom.",web3off:"El acceso con wallet aún no está activado en el servidor.",walletErr:"No se pudo conectar la wallet.",leave:"¿Desconectar esta wallet y volver a una cuenta de invitado nueva?",err:"Sin conexión con el servidor. Reintentando…",
       msgs:["Otra vez.","Los dioses lo quisieron así.","Casi.","Hay que imaginar a Sísifo feliz.","La roca no se cansa. Tú tampoco.","Vuelta a empezar."],
       away:function(n,c){return "Mientras no estabas, Sísifo subió "+n+" veces: +"+c+" óbolos."},
       top:function(r){return "¡Cima! +"+r+" óbolos. Y la roca vuelve a caer…"},
@@ -251,7 +251,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
     rpc("set_name",{p_name:v}).then(function(s){applyState(s);$("nameMsg").textContent=L[lang].rank.ok;return rpc("leaderboard",{p_limit:20})}).then(renderRank).catch(onErr);
   };
   function applyLang(l){
-    lang=l;document.documentElement.lang=l;
+    lang=l;document.documentElement.lang=l;updWallet();
     Array.prototype.forEach.call(document.querySelectorAll("[data-en]"),function(el){el.textContent=el.getAttribute("data-"+l)});
     $("lbEn").classList.toggle("act",l==="en");$("lbEs").classList.toggle("act",l==="es");
     document.title="$SIFO · "+(l==="en"?"Push the rock":"Empuja la roca");
@@ -317,6 +317,38 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
   window.addEventListener("keyup",function(e){if(e.code==="Space")up(e)});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)doSync()});
   applyLang(detect());
+  /* wallet */
+  var user=null;
+  function addrOf(u){
+    if(!u)return"";var m=u.user_metadata||{},c=m.custom_claims||{},id=(u.identities&&u.identities[0]&&u.identities[0].identity_data)||{},ic=id.custom_claims||{};
+    return c.address||m.address||ic.address||id.address||"";
+  }
+  function isWallet(u){return !!u&&u.is_anonymous===false}
+  function updWallet(){
+    var b=$("lbWallet");if(!b)return;
+    if(isWallet(user)){var a=addrOf(user);b.textContent=a?a.slice(0,4)+"…"+a.slice(-4):"✓ wallet";b.classList.add("act")}
+    else{b.textContent=L[lang].wallet;b.classList.remove("act")}
+  }
+  function refreshUser(){return sb.auth.getUser().then(function(r){user=(r.data&&r.data.user)||null;updWallet()})}
+  function resetLocal(){pi=0;pr=0;rollI=false;rollR=false;R.on=false;R.step=0;R.bad=0;firstSync=true;busy=false}
+  $("lbWallet").onclick=function(){
+    if(!sb||busy)return;
+    if(isWallet(user)){
+      if(!window.confirm(L[lang].leave))return;
+      sb.auth.signOut().then(function(){return sb.auth.signInAnonymously()}).then(refreshUser).then(function(){resetLocal();return doSync()}).catch(onErr);
+      return;
+    }
+    if(!window.solana){show(function(t){return t.noWallet},6000);return}
+    sb.auth.signInWithWeb3({chain:"solana",statement:L[lang].stmt}).then(function(r){
+      if(r.error)throw r.error;
+      return refreshUser();
+    }).then(function(){resetLocal();return doSync()}).catch(function(e){
+      if(window.console)console.error(e);
+      var m=String((e&&e.message)||e).toLowerCase();
+      if(m.indexOf("disabled")>-1||(e&&e.status===422))show(function(t){return t.web3off},6000);
+      else show(function(t){return t.walletErr},5000);
+    });
+  };
   /* arranque */
   if(!window.supabase){show(errFn,0)}
   else{
@@ -324,7 +356,7 @@ small{color:var(--muted);text-align:center;font-size:.75rem}
     sb.auth.getSession().then(function(r){
       if(r.data&&r.data.session)return;
       return sb.auth.signInAnonymously().then(function(x){if(x.error)throw x.error});
-    }).then(doSync).catch(onErr);
+    }).then(function(){return refreshUser()}).then(doSync).catch(onErr);
     setInterval(doSync,5000);
   }
   requestAnimationFrame(frame);
